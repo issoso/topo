@@ -38,8 +38,34 @@
     main { width: min(1700px, 100%); margin: 0 auto; padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 44px) 44px; }
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
     .toolbar h2 { margin: 0; font-size: clamp(1.2rem, 2.5vw, 1.6rem); } .toolbar p { margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
-    .toolbar-actions { display: flex; gap: 8px; } .toolbar-actions button { margin: 0; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .toolbar-actions button { margin: 0; }
+    .layout-select { width: auto; min-width: 122px; padding: 9px 11px; border-radius: 10px; background: var(--surface); font-size: .86rem; cursor: pointer; }
+    .toolbar-actions button.active { background: var(--text); color: var(--bg); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 20px; align-items: start; }
+    .grid.layout-1 { grid-template-columns: minmax(0, 1fr); }
+    .grid.layout-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.layout-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.layout-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.compact { gap: 12px; }
+    .grid.compact .card-body { padding: 10px 12px; }
+    .grid.compact .card-body .meta, .grid.compact .actions { display: none; }
+    .grid.compact .card:fullscreen .card-body .meta, .grid.compact .card:-webkit-full-screen .card-body .meta, .grid.compact .card.is-fullscreen .card-body .meta { display: block; }
+    .grid.compact .card:fullscreen .actions, .grid.compact .card:-webkit-full-screen .actions, .grid.compact .card.is-fullscreen .actions { display: flex; }
+    .card-quick-actions { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+    .card-quick-actions button { margin: 0; padding: 5px 8px; border-radius: 8px; font-size: .78rem; line-height: 1.2; }
+    .card-quick-actions button:disabled { cursor: default; opacity: .36; }
+    .cameras-panel { width: min(640px, 100%); }
+    .cameras-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .camera-manage-list { display: grid; gap: 8px; }
+    .camera-manage-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .camera-manage-item.is-hidden { opacity: .66; background: var(--bg); }
+    .camera-manage-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; margin: 0; font-weight: 400; }
+    .camera-manage-info input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: var(--text); cursor: pointer; }
+    .camera-manage-text { min-width: 0; }
+    .camera-manage-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .camera-manage-controls { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .camera-manage-controls button { margin: 0; padding: 6px 9px; font-size: .8rem; }
+    .camera-manage-controls button:disabled { cursor: default; opacity: .36; }
     .card { position: relative; overflow: visible; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
     .card.movement-open { z-index: 20; }
     .card:focus-within { border-color: var(--accent); }
@@ -108,7 +134,7 @@
     .timeline-loading { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .84rem; } .timeline-loading::before, .recordings-status.loading::before { display: inline-block; width: 13px; height: 13px; flex: 0 0 auto; border: 2px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin .8s linear infinite; content: ''; }
     .recordings-status { display: flex; align-items: center; gap: 8px; min-height: 1.3em; margin: 0 0 14px; color: var(--muted); font-size: .84rem; } .recordings-status.bad { color: var(--text); }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 720px) { .app-header { align-items: flex-start; } #account { align-items: flex-end; flex-direction: column; gap: 7px; } .toolbar { align-items: flex-start; flex-direction: column; } .toolbar-actions { width: 100%; } .toolbar-actions button { flex: 1; } .timeline-segment-item { grid-template-columns: 1fr auto; } .timeline-segment-item .segment-kind { grid-column: 1 / -1; grid-row: 2; } .recording-selection { align-items: stretch; flex-direction: column; } .recording-actions { justify-content: stretch; } .recording-actions button { flex: 1; } }
+    @media (max-width: 720px) { .grid.layout-2, .grid.layout-3, .grid.layout-4 { grid-template-columns: minmax(0, 1fr); } .app-header { align-items: flex-start; } #account { align-items: flex-end; flex-direction: column; gap: 7px; } .toolbar { align-items: flex-start; flex-direction: column; } .toolbar-actions { width: 100%; } .toolbar-actions button { flex: 1; } .timeline-segment-item { grid-template-columns: 1fr auto; } .timeline-segment-item .segment-kind { grid-column: 1 / -1; grid-row: 2; } .recording-selection { align-items: stretch; flex-direction: column; } .recording-actions { justify-content: stretch; } .recording-actions button { flex: 1; } }
     @media (max-width: 480px) { .brand-subtitle { display: none; } .brand-icon { width: 40px; height: 40px; border-radius: 12px; } .header-actions button { width: 38px; overflow: hidden; padding: 8px 0; font-size: 0; } .header-actions button::first-letter { font-size: 1rem; } .card-body { padding: 14px; } }
   </style>
 </head>
@@ -123,41 +149,115 @@
     </div>
     <div id="mfaView" class="hidden"><h2>MFA verification</h2><p>Complete the verification requested by your Tapo account.</p><label for="mfaType">Verification method</label><select id="mfaType"></select><button id="requestMfaButton" type="button">Send code</button><label for="mfaCode">MFA code</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code"><button id="verifyMfaButton" type="button" disabled>Verify code</button><button id="backLoginButton" class="secondary" type="button">Back to login</button><div id="mfaInfo" class="login-info" aria-live="polite"></div><div id="mfaError" class="login-error" aria-live="polite"></div></div>
   </div></section>
-  <main id="appView" class="hidden"><div class="toolbar"><div><h2>Your cameras</h2><p id="cameraSummary">Loading cameras…</p></div><div class="toolbar-actions"><button id="refreshMainButton" class="secondary" type="button">↻ Refresh</button></div></div><div id="grid" class="grid" aria-live="polite"></div></main>
+  <main id="appView" class="hidden"><div class="toolbar"><div><h2>Your cameras</h2><p id="cameraSummary">Loading cameras…</p></div><div class="toolbar-actions"><select id="layoutSelect" class="layout-select" aria-label="Grid layout"><option value="auto">Layout: Auto</option><option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option></select><button id="compactToggle" class="secondary" type="button" aria-pressed="false" title="Toggle compact video wall">Compact</button><button id="manageCamerasButton" class="secondary" type="button">Manage cameras</button><button id="refreshMainButton" class="secondary" type="button">↻ Refresh</button></div></div><div id="grid" class="grid" aria-live="polite"></div></main>
+  <section id="camerasModal" class="recordings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="camerasModalTitle"><div class="recordings-panel cameras-panel"><header class="recordings-header"><div class="recordings-heading"><h2 id="camerasModalTitle">Manage cameras</h2><p>Show, hide, or reorder cameras. Hidden cameras stop streaming.</p></div><button id="closeCamerasButton" class="ghost" type="button">Close</button></header><div class="recordings-body"><div class="cameras-modal-actions"><button id="showAllCamerasButton" class="secondary" type="button">Show all</button><button id="resetOrderButton" class="ghost" type="button">Reset order</button></div><div id="cameraManageList" class="camera-manage-list"></div></div></div></section>
   <section id="recordingsModal" class="recordings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recordingsTitle"><div class="recordings-panel"><header class="recordings-header"><div class="recordings-heading"><h2 id="recordingsTitle">Recordings</h2><p id="recordingsSubtitle">SD card timeline</p></div><button id="closeRecordingsButton" class="ghost" type="button">Close</button></header><div class="recordings-body"><div class="recordings-toolbar"><div><h3>Available days</h3><p>Times are shown in the camera timezone.</p></div><button id="refreshRecordingsButton" class="secondary" type="button">↻ Refresh</button></div><div id="recordingsStatus" class="recordings-status" aria-live="polite">Loading recordings…</div><div id="recordingDays" class="recording-days"></div><div id="timelineCard" class="timeline-card hidden"><div id="timelineLoading" class="timeline-loading hidden" aria-live="polite">Loading timeline…</div><div class="timeline-topline"><strong id="timelineDate">Timeline</strong><span id="timelineSummary"></span></div><div class="timeline-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div id="timelineTrack" class="timeline-track"></div><div class="timeline-legend"><span>Motion / event</span><span class="continuous">Continuous recording</span></div><div class="timeline-list-heading"><strong>Recording segments</strong><span>Use the list when segments are close together.</span></div><div id="timelineSegmentList" class="timeline-segment-list"></div><div id="recordingSelection" class="recording-selection">Select a segment to inspect its time and duration.</div><div id="recordingPlayerWrap" class="recording-player hidden"><video id="recordingPlayer" controls preload="metadata"></video></div></div></div></div></section>
   <script>
-    const grid = document.querySelector('#grid'), state = document.querySelector('#state'), loginView = document.querySelector('#loginView'), appView = document.querySelector('#appView'), credentialsView = document.querySelector('#credentialsView'), mfaView = document.querySelector('#mfaView'), loginForm = document.querySelector('#loginForm'), loginButton = document.querySelector('#loginButton'), loginError = document.querySelector('#loginError'), mfaType = document.querySelector('#mfaType'), mfaCode = document.querySelector('#mfaCode'), requestMfaButton = document.querySelector('#requestMfaButton'), verifyMfaButton = document.querySelector('#verifyMfaButton'), backLoginButton = document.querySelector('#backLoginButton'), mfaInfo = document.querySelector('#mfaInfo'), mfaError = document.querySelector('#mfaError'), infoButton = document.querySelector('#infoButton'), logoutButton = document.querySelector('#logoutButton'), refreshButton = document.querySelector('#refreshButton'), refreshMainButton = document.querySelector('#refreshMainButton'), cameraSummary = document.querySelector('#cameraSummary'), recordingsModal = document.querySelector('#recordingsModal'), closeRecordingsButton = document.querySelector('#closeRecordingsButton'), refreshRecordingsButton = document.querySelector('#refreshRecordingsButton'), recordingsTitle = document.querySelector('#recordingsTitle'), recordingsSubtitle = document.querySelector('#recordingsSubtitle'), recordingsStatus = document.querySelector('#recordingsStatus'), recordingDays = document.querySelector('#recordingDays'), timelineCard = document.querySelector('#timelineCard'), timelineLoading = document.querySelector('#timelineLoading'), timelineDate = document.querySelector('#timelineDate'), timelineSummary = document.querySelector('#timelineSummary'), timelineTrack = document.querySelector('#timelineTrack'), timelineSegmentList = document.querySelector('#timelineSegmentList'), recordingSelection = document.querySelector('#recordingSelection'), recordingPlayerWrap = document.querySelector('#recordingPlayerWrap'), recordingPlayer = document.querySelector('#recordingPlayer');
+    const grid = document.querySelector('#grid'), state = document.querySelector('#state'), loginView = document.querySelector('#loginView'), appView = document.querySelector('#appView'), credentialsView = document.querySelector('#credentialsView'), mfaView = document.querySelector('#mfaView'), loginForm = document.querySelector('#loginForm'), loginButton = document.querySelector('#loginButton'), loginError = document.querySelector('#loginError'), mfaType = document.querySelector('#mfaType'), mfaCode = document.querySelector('#mfaCode'), requestMfaButton = document.querySelector('#requestMfaButton'), verifyMfaButton = document.querySelector('#verifyMfaButton'), backLoginButton = document.querySelector('#backLoginButton'), mfaInfo = document.querySelector('#mfaInfo'), mfaError = document.querySelector('#mfaError'), infoButton = document.querySelector('#infoButton'), logoutButton = document.querySelector('#logoutButton'), refreshButton = document.querySelector('#refreshButton'), refreshMainButton = document.querySelector('#refreshMainButton'), cameraSummary = document.querySelector('#cameraSummary'), recordingsModal = document.querySelector('#recordingsModal'), closeRecordingsButton = document.querySelector('#closeRecordingsButton'), refreshRecordingsButton = document.querySelector('#refreshRecordingsButton'), recordingsTitle = document.querySelector('#recordingsTitle'), recordingsSubtitle = document.querySelector('#recordingsSubtitle'), recordingsStatus = document.querySelector('#recordingsStatus'), recordingDays = document.querySelector('#recordingDays'), timelineCard = document.querySelector('#timelineCard'), timelineLoading = document.querySelector('#timelineLoading'), timelineDate = document.querySelector('#timelineDate'), timelineSummary = document.querySelector('#timelineSummary'), timelineTrack = document.querySelector('#timelineTrack'), timelineSegmentList = document.querySelector('#timelineSegmentList'), recordingSelection = document.querySelector('#recordingSelection'), recordingPlayerWrap = document.querySelector('#recordingPlayerWrap'), recordingPlayer = document.querySelector('#recordingPlayer'), layoutSelect = document.querySelector('#layoutSelect'), compactToggle = document.querySelector('#compactToggle'), manageCamerasButton = document.querySelector('#manageCamerasButton'), camerasModal = document.querySelector('#camerasModal'), closeCamerasButton = document.querySelector('#closeCamerasButton'), showAllCamerasButton = document.querySelector('#showAllCamerasButton'), resetOrderButton = document.querySelector('#resetOrderButton'), cameraManageList = document.querySelector('#cameraManageList');
     const PROJECT_WEBSITE = 'https://filirnd.github.io/topo/';
     const STEP_VALUES = {small: 5, medium: 10, large: 20};
+    let allCameras = [];
+    let uiPreferences = {layout: 'auto', compact: false, order: [], hidden: []};
+    const cardCleanups = new WeakMap();
+    function cameraKey(camera) { return String(camera?.key || camera?.id); }
+    function normalizePreferences(raw) {
+      const validLayouts = new Set(['auto', '1', '2', '3', '4']);
+      const layout = validLayouts.has(String(raw?.layout || 'auto')) ? String(raw.layout) : 'auto';
+      const compact = Boolean(raw?.compact);
+      const cleanList = list => Array.isArray(list) ? [...new Set(list.map(item => String(item || '').trim()).filter(Boolean))] : [];
+      return {layout, compact, order: cleanList(raw?.order), hidden: cleanList(raw?.hidden)};
+    }
+    async function loadPreferences() {
+      try {
+        const data = await api('/api/preferences');
+        uiPreferences = normalizePreferences(data.preferences);
+      } catch (_) {}
+      applyGridLayout();
+    }
+    async function savePreferences() {
+      try {
+        const data = await api('/api/preferences', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(uiPreferences)});
+        if (data.preferences) uiPreferences = normalizePreferences(data.preferences);
+      } catch (_) {}
+    }
+    function applyGridLayout() {
+      grid.classList.remove('layout-1', 'layout-2', 'layout-3', 'layout-4', 'compact');
+      if (uiPreferences.layout !== 'auto') grid.classList.add(`layout-${uiPreferences.layout}`);
+      if (uiPreferences.compact) grid.classList.add('compact');
+      if (layoutSelect) layoutSelect.value = uiPreferences.layout;
+      if (compactToggle) {
+        compactToggle.classList.toggle('active', uiPreferences.compact);
+        compactToggle.setAttribute('aria-pressed', String(uiPreferences.compact));
+      }
+    }
+    function getOrderedCameras() {
+      const rank = new Map(uiPreferences.order.map((key, index) => [key, index]));
+      return allCameras.map((camera, index) => ({camera, index})).sort((a, b) => {
+        const ra = rank.has(cameraKey(a.camera)) ? rank.get(cameraKey(a.camera)) : Number.MAX_SAFE_INTEGER;
+        const rb = rank.has(cameraKey(b.camera)) ? rank.get(cameraKey(b.camera)) : Number.MAX_SAFE_INTEGER;
+        return ra !== rb ? ra - rb : a.index - b.index;
+      }).map(entry => entry.camera);
+    }
+    function getVisibleCameras() {
+      const hiddenSet = new Set(uiPreferences.hidden);
+      return getOrderedCameras().filter(camera => !hiddenSet.has(cameraKey(camera)));
+    }
+    function teardownCard(card) {
+      const cleanup = cardCleanups.get(card);
+      if (cleanup) {
+        cleanup();
+        cardCleanups.delete(card);
+      }
+    }
+    function teardownAllCards() {
+      grid.querySelectorAll('.card').forEach(teardownCard);
+    }
     function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function methodName(value) { return Number(value) === 1 ? 'Tapo app notification' : 'Email'; }
     async function api(path, options = {}) { const response = await fetch(path, options); let data = {}; try { data = await response.json(); } catch (_) {} if (!response.ok) throw new Error(data.error || `HTTP error ${response.status}`); return data; }
     function setState(text, tone = '') { state.textContent = text; state.className = tone; }
-    function showLogin() { loginView.classList.remove('hidden'); appView.classList.add('hidden'); logoutButton.classList.add('hidden'); refreshButton.classList.add('hidden'); setState('Login required'); grid.innerHTML = ''; closeRecordings?.(); }
+    function showLogin() { loginView.classList.remove('hidden'); appView.classList.add('hidden'); logoutButton.classList.add('hidden'); refreshButton.classList.add('hidden'); setState('Login required'); teardownAllCards(); allCameras = []; grid.innerHTML = ''; closeRecordings?.(); closeCamerasModal?.(); }
     function showCredentials() { credentialsView.classList.remove('hidden'); mfaView.classList.add('hidden'); loginError.textContent = ''; mfaError.textContent = ''; mfaInfo.textContent = ''; }
     function showMfa(types) { const valid = (types || []).map(Number).filter(value => value === 1 || value === 2); mfaType.innerHTML = valid.map(value => `<option value="${value}">${methodName(value)}</option>`).join(''); credentialsView.classList.add('hidden'); mfaView.classList.remove('hidden'); mfaCode.value = ''; verifyMfaButton.disabled = true; mfaInfo.textContent = 'Choose a method and request verification.'; mfaError.textContent = ''; }
     function showApp() { loginView.classList.add('hidden'); appView.classList.remove('hidden'); logoutButton.classList.remove('hidden'); refreshButton.classList.remove('hidden'); }
     function statusBadge(camera) { if (camera.privacy === true) return '<div class="badge-row"><span class="badge privacy">Privacy</span></div>'; return '<div class="badge-row"><span class="badge">Cloud</span></div>'; }
     function previewMarkup(camera) { if (camera.privacy === true) return '<div class="privacy-overlay"><strong>Privacy mode enabled</strong><span>Video and audio are paused</span></div>'; return `<video class="live-native-video" autoplay muted playsinline preload="auto" src="/stream/${encodeURIComponent(camera.id)}.mp4?native=${Date.now()}" aria-label="Live ${esc(camera.name)}"></video><audio class="live-audio" preload="none"></audio><div class="audio-controls"><input class="audio-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Live audio volume"><button class="audio-toggle" type="button" aria-pressed="false">Enable audio</button></div><div class="preview-status loading">Connecting to low-latency stream…</div><div class="preview-status error hidden">Stream unavailable <button class="retry-button" type="button">Retry</button></div>`; }
     function ptzMarkup(camera) { if (camera.ptz !== true) return `<span class="meta movement-unavailable">${esc(camera.ptz_error || 'Pan & tilt unavailable.')}</span>`; const disabled = camera.privacy === true ? 'disabled' : ''; const panelId = `movement-${esc(camera.id)}`; return `<div class="movement-control"><button class="movement-toggle secondary" type="button" aria-expanded="false" aria-controls="${panelId}">Pan & tilt</button><div id="${panelId}" class="movement-panel hidden"><div class="ptz-toolbar"><span class="meta">Movement step</span><select class="step-select" aria-label="Movement step"><option value="small">5°</option><option value="medium" selected>10°</option><option value="large">20°</option></select></div><div class="ptz" aria-label="Pan and tilt controls"><span></span><button class="ptz-button up" data-x="0" data-y="1" ${disabled} title="Tilt up" aria-label="Tilt up">▲</button><span></span><button class="ptz-button left" data-x="-1" data-y="0" ${disabled} title="Pan left" aria-label="Pan left">◀</button><button class="ptz-button center" data-x="0" data-y="0" disabled title="Current position" aria-label="Current position">•</button><button class="ptz-button right" data-x="1" data-y="0" ${disabled} title="Pan right" aria-label="Pan right">▶</button><span></span><button class="ptz-button down" data-x="0" data-y="-1" ${disabled} title="Tilt down" aria-label="Tilt down">▼</button><span></span></div><div class="meta ptz-result" aria-live="polite">Pan & tilt ready · step 10°</div></div></div>`; }
-    function cardMarkup(camera) { const privacyText = camera.privacy === true ? 'Privacy enabled.' : (camera.privacy === false ? 'Privacy disabled.' : (camera.privacy_error || 'Privacy status unavailable.')); const privacyClass = camera.privacy === true ? ' privacy-on' : ''; const privacyDisabled = camera.privacy === null ? 'disabled' : ''; return `<article class="card" data-id="${esc(camera.id)}" data-name="${esc(camera.name)}"><div class="preview" tabindex="0" role="button" aria-label="Open ${esc(camera.name)} fullscreen">${statusBadge(camera)}${previewMarkup(camera)}</div><div class="card-body"><div class="card-heading"><div><h3 class="name">${esc(camera.name)}</h3><div class="meta">${esc(camera.model || 'Camera')} · account ${esc(camera.account_status ?? 'n/a')} · cloud-only</div></div></div><div class="meta result" aria-live="polite">Ready</div><div class="meta privacy-result${privacyClass}" aria-live="polite">${esc(privacyText)}</div><div class="actions"><button class="relay-button" type="button" data-id="${esc(camera.id)}">Check connection</button><button class="secondary privacy-button" type="button" data-id="${esc(camera.id)}" data-enabled="${camera.privacy !== true}" ${privacyDisabled}>${camera.privacy === true ? 'Disable privacy' : 'Enable privacy'}</button><button class="secondary fullscreen-button" type="button">Fullscreen</button><button class="secondary recordings-button" type="button" data-id="${esc(camera.id)}" data-name="${esc(camera.name)}">Recordings</button>${ptzMarkup(camera)}</div></div><button class="commands-handle" type="button" aria-expanded="false">Controls</button></article>`; }
+    function cardMarkup(camera) { const key = cameraKey(camera); const privacyText = camera.privacy === true ? 'Privacy enabled.' : (camera.privacy === false ? 'Privacy disabled.' : (camera.privacy_error || 'Privacy status unavailable.')); const privacyClass = camera.privacy === true ? ' privacy-on' : ''; const privacyDisabled = camera.privacy === null ? 'disabled' : ''; return `<article class="card" data-id="${esc(camera.id)}" data-key="${esc(key)}" data-name="${esc(camera.name)}"><div class="preview" tabindex="0" role="button" aria-label="Open ${esc(camera.name)} fullscreen">${statusBadge(camera)}${previewMarkup(camera)}</div><div class="card-body"><div class="card-heading"><div><h3 class="name">${esc(camera.name)}</h3><div class="meta">${esc(camera.model || 'Camera')} · account ${esc(camera.account_status ?? 'n/a')} · cloud-only</div></div><div class="card-quick-actions"><button class="ghost move-prev-button" type="button" title="Move camera earlier" aria-label="Move ${esc(camera.name)} earlier">←</button><button class="ghost move-next-button" type="button" title="Move camera later" aria-label="Move ${esc(camera.name)} later">→</button><button class="ghost hide-camera-button" type="button" title="Hide camera and stop stream" aria-label="Hide ${esc(camera.name)}">Hide</button></div></div><div class="meta result" aria-live="polite">Ready</div><div class="meta privacy-result${privacyClass}" aria-live="polite">${esc(privacyText)}</div><div class="actions"><button class="relay-button" type="button" data-id="${esc(camera.id)}">Check connection</button><button class="secondary privacy-button" type="button" data-id="${esc(camera.id)}" data-enabled="${camera.privacy !== true}" ${privacyDisabled}>${camera.privacy === true ? 'Disable privacy' : 'Enable privacy'}</button><button class="secondary fullscreen-button" type="button">Fullscreen</button><button class="secondary recordings-button" type="button" data-id="${esc(camera.id)}" data-name="${esc(camera.name)}">Recordings</button>${ptzMarkup(camera)}</div></div><button class="commands-handle" type="button" aria-expanded="false">Controls</button></article>`; }
     function bindStream(card) {
+      teardownCard(card);
       const preview = card.querySelector('.preview'), video = preview.querySelector('.live-native-video'), audio = preview.querySelector('.live-audio'), audioControls = preview.querySelector('.audio-controls'), audioButton = preview.querySelector('.audio-toggle'), volume = preview.querySelector('.audio-volume');
       if (!video) return;
       const loading = preview.querySelector('.preview-status.loading'), error = preview.querySelector('.preview-status.error');
-      let loadingTimer, reconnectTimer, reconnectAttempt = 0;
+      let loadingTimer, reconnectTimer, reconnectAttempt = 0, disposed = false;
+      const disposeStream = () => {
+        disposed = true;
+        clearTimeout(loadingTimer);
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        }
+      };
+      cardCleanups.set(card, disposeStream);
       const streamUrl = () => `/stream/${encodeURIComponent(card.dataset.id)}.mp4?native=${Date.now()}`;
       const hideLoading = () => loading?.classList.add('hidden');
       const scheduleLoadingFallback = () => { clearTimeout(loadingTimer); loadingTimer = setTimeout(hideLoading, 3500); };
       const setStreamState = failed => { if (failed) { clearTimeout(loadingTimer); hideLoading(); } else scheduleLoadingFallback(); error?.classList.toggle('hidden', !failed); };
       const ready = () => { clearTimeout(loadingTimer); hideLoading(); setStreamState(false); };
       const scheduleReconnect = reason => {
-        if (reconnectTimer) return;
+        if (disposed || !card.isConnected || reconnectTimer) return;
         const delay = Math.min(1000 * (2 ** reconnectAttempt), 10000);
         reconnectAttempt = Math.min(reconnectAttempt + 1, 4);
         if (reason) { error?.classList.remove('hidden'); error?.firstChild && (error.firstChild.textContent = reason); }
         reconnectTimer = setTimeout(() => {
           reconnectTimer = null;
+          if (disposed || !card.isConnected) return;
           video.pause();
           video.removeAttribute('src');
           video.load();
@@ -335,9 +435,210 @@
     async function loadRecordingDays() { recordingsStatus.className = 'recordings-status loading'; recordingsStatus.textContent = 'Loading available recording days…'; timelineCard.classList.add('hidden'); try { const data = await api(`/api/cameras/${encodeURIComponent(recordingsState.id)}/recordings/dates?days=14`); renderRecordingDays(data); if (recordingsState.dates.length) { const selected = recordingsState.dates.includes(recordingsState.date) ? recordingsState.date : recordingsState.dates[recordingsState.dates.length - 1]; await loadRecordingsDay(selected); } else { recordingsStatus.className = 'recordings-status'; recordingsStatus.textContent = data.sd_available ? 'The SD card is available, but no recordings were found.' : 'No SD card was detected.'; } } catch (error) { recordingsStatus.className = 'recordings-status bad'; recordingsStatus.textContent = error.message || 'Unable to load recordings.'; } }
     function openRecordings(id, name) { recordingsState.id = id; recordingsState.name = name; recordingsState.date = ''; recordingsState.preparedClipKey = ''; recordingsState.preparedVideoUrl = ''; recordingsTitle.textContent = `${name} recordings`; recordingsSubtitle.textContent = 'SD card timeline · camera local time'; recordingsModal.classList.remove('hidden'); loadRecordingDays(); closeRecordingsButton.focus(); }
     function closeRecordings() { recordingPlayer.pause(); recordingPlayer.removeAttribute('src'); recordingPlayer.load(); recordingPlayerWrap.classList.add('hidden'); recordingsModal.classList.add('hidden'); recordingsState.id = null; recordingsState.preparedClipKey = ''; recordingsState.preparedVideoUrl = ''; timelineCard.classList.add('hidden'); }
-    function bindCard(card) { bindStream(card); card.querySelectorAll('.relay-button').forEach(button => button.addEventListener('click', () => checkRelay(button.dataset.id, button, button.closest('.card').querySelector('.result')))); card.querySelectorAll('.privacy-button').forEach(button => button.addEventListener('click', () => setPrivacy(button.dataset.id, button, button.closest('.card')))); card.querySelectorAll('.fullscreen-button').forEach(button => button.addEventListener('click', () => toggleFullscreen(button.closest('.card')))); card.querySelectorAll('.recordings-button').forEach(button => button.addEventListener('click', () => openRecordings(Number(button.dataset.id), button.dataset.name))); card.querySelectorAll('.preview').forEach(preview => { preview.addEventListener('dblclick', () => toggleFullscreen(preview.closest('.card'))); preview.addEventListener('click', event => { const currentCard = preview.closest('.card'); if (fullscreenElement() === currentCard && currentCard.classList.contains('commands-open') && !event.target.closest('button')) toggleCommands(currentCard, currentCard.querySelector('.commands-handle'), false); }); preview.addEventListener('keydown', event => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) { event.preventDefault(); toggleFullscreen(preview.closest('.card')); } }); }); card.querySelectorAll('.commands-handle').forEach(button => button.addEventListener('click', () => toggleCommands(button.closest('.card'), button))); card.querySelectorAll('.movement-toggle').forEach(button => button.addEventListener('click', () => toggleMovement(button, button.closest('.card')))); card.querySelectorAll('.ptz-button').forEach(button => button.addEventListener('click', () => moveCamera(button, button.closest('.card')))); card.querySelectorAll('.step-select').forEach(select => select.addEventListener('change', () => { const result = select.closest('.card').querySelector('.ptz-result'); result.textContent = `Pan & tilt ready · step ${STEP_VALUES[select.value]}`; })); }
-    async function refreshCard(card, id) { const data = await api(`/api/cameras/${encodeURIComponent(id)}`); if (!data.camera) throw new Error('Camera state is unavailable.'); const holder = document.createElement('div'); holder.innerHTML = cardMarkup(data.camera); const replacement = holder.firstElementChild; if (!replacement) throw new Error('Camera card could not be rebuilt.'); card.replaceWith(replacement); bindCard(replacement); return replacement; }
-    async function load() { grid.innerHTML = '<div class="empty-state">Loading cameras…</div>'; cameraSummary.textContent = 'Connecting to Tapo cloud…'; setState('Refreshing…'); try { const data = await api('/api/cameras'); if (!data.cameras?.length) { grid.innerHTML = '<div class="empty-state">No cameras available.</div>'; cameraSummary.textContent = 'No cameras found'; setState('No cameras', 'bad'); return; } grid.innerHTML = data.cameras.map(cardMarkup).join(''); grid.querySelectorAll('.card').forEach(bindCard); cameraSummary.textContent = `${data.cameras.length} ${data.cameras.length === 1 ? 'camera available' : 'cameras available'}`; setState(`${data.cameras.length} cameras from cloud`, 'ok'); } catch (error) { grid.innerHTML = `<div class="empty-state"><strong>Unable to load cameras</strong><div class="meta">${esc(error.message)}</div><button id="loadRetryButton" type="button">Retry</button></div>`; grid.querySelector('#loadRetryButton')?.addEventListener('click', load); cameraSummary.textContent = 'Connection error'; setState(error.message === 'login required' ? 'Login required' : 'Cloud unavailable', 'bad'); if (error.message === 'login required') showLogin(); } }
+    function bindCard(card) {
+      bindStream(card);
+      card.querySelectorAll('.move-prev-button').forEach(button => button.addEventListener('click', () => moveCameraOrder(card.dataset.key, -1, true)));
+      card.querySelectorAll('.move-next-button').forEach(button => button.addEventListener('click', () => moveCameraOrder(card.dataset.key, 1, true)));
+      card.querySelectorAll('.hide-camera-button').forEach(button => button.addEventListener('click', () => setCameraHidden(card.dataset.key, true)));
+      card.querySelectorAll('.relay-button').forEach(button => button.addEventListener('click', () => checkRelay(button.dataset.id, button, button.closest('.card').querySelector('.result'))));
+      card.querySelectorAll('.privacy-button').forEach(button => button.addEventListener('click', () => setPrivacy(button.dataset.id, button, button.closest('.card'))));
+      card.querySelectorAll('.fullscreen-button').forEach(button => button.addEventListener('click', () => toggleFullscreen(button.closest('.card'))));
+      card.querySelectorAll('.recordings-button').forEach(button => button.addEventListener('click', () => openRecordings(Number(button.dataset.id), button.dataset.name)));
+      card.querySelectorAll('.preview').forEach(preview => {
+        preview.addEventListener('dblclick', () => toggleFullscreen(preview.closest('.card')));
+        preview.addEventListener('click', event => { const currentCard = preview.closest('.card'); if (fullscreenElement() === currentCard && currentCard.classList.contains('commands-open') && !event.target.closest('button')) toggleCommands(currentCard, currentCard.querySelector('.commands-handle'), false); });
+        preview.addEventListener('keydown', event => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) { event.preventDefault(); toggleFullscreen(preview.closest('.card')); } });
+      });
+      card.querySelectorAll('.commands-handle').forEach(button => button.addEventListener('click', () => toggleCommands(button.closest('.card'), button)));
+      card.querySelectorAll('.movement-toggle').forEach(button => button.addEventListener('click', () => toggleMovement(button, button.closest('.card'))));
+      card.querySelectorAll('.ptz-button').forEach(button => button.addEventListener('click', () => moveCamera(button, button.closest('.card'))));
+      card.querySelectorAll('.step-select').forEach(select => select.addEventListener('change', () => { const result = select.closest('.card').querySelector('.ptz-result'); result.textContent = `Pan & tilt ready · step ${STEP_VALUES[select.value]}`; }));
+    }
+    function buildCardElement(camera) {
+      const holder = document.createElement('div');
+      holder.innerHTML = cardMarkup(camera);
+      return holder.firstElementChild;
+    }
+    function updateCameraSummaryAndButtons() {
+      const total = allCameras.length;
+      const visible = getVisibleCameras();
+      const hiddenCount = Math.max(0, total - visible.length);
+      if (!total) {
+        cameraSummary.textContent = 'No cameras found';
+      } else if (hiddenCount > 0) {
+        cameraSummary.textContent = `${visible.length} of ${total} cameras shown · ${hiddenCount} hidden`;
+      } else {
+        cameraSummary.textContent = `${total} ${total === 1 ? 'camera available' : 'cameras available'}`;
+      }
+      if (manageCamerasButton) {
+        manageCamerasButton.textContent = hiddenCount > 0 ? `Manage cameras (${hiddenCount} hidden)` : 'Manage cameras';
+      }
+      const cards = [...grid.querySelectorAll('.card')];
+      cards.forEach((card, index) => {
+        const prev = card.querySelector('.move-prev-button');
+        const next = card.querySelector('.move-next-button');
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index === cards.length - 1;
+      });
+      if (camerasModal && !camerasModal.classList.contains('hidden')) renderCamerasModal();
+    }
+    function renderAllHiddenState() {
+      grid.innerHTML = '<div class="empty-state"><strong>All cameras are hidden</strong><div class="meta">Hidden cameras stop streaming to save bandwidth.</div><button id="emptyShowAllButton" type="button" style="margin-top:14px">Show all cameras</button></div>';
+      grid.querySelector('#emptyShowAllButton')?.addEventListener('click', showAllCameras);
+    }
+    function syncVisibleGrid({fullRebuild = false} = {}) {
+      applyGridLayout();
+      const visible = getVisibleCameras();
+      if (!allCameras.length) {
+        teardownAllCards();
+        grid.innerHTML = '<div class="empty-state">No cameras available.</div>';
+        updateCameraSummaryAndButtons();
+        return;
+      }
+      if (!visible.length) {
+        teardownAllCards();
+        renderAllHiddenState();
+        updateCameraSummaryAndButtons();
+        return;
+      }
+      if (fullRebuild) {
+        teardownAllCards();
+        grid.innerHTML = visible.map(cardMarkup).join('');
+        grid.querySelectorAll('.card').forEach(bindCard);
+        updateCameraSummaryAndButtons();
+        return;
+      }
+      grid.querySelectorAll('.empty-state').forEach(node => node.remove());
+      const existingByKey = new Map([...grid.querySelectorAll('.card')].map(card => [card.dataset.key, card]));
+      const visibleKeys = new Set(visible.map(cameraKey));
+      existingByKey.forEach((card, key) => {
+        if (!visibleKeys.has(key)) {
+          teardownCard(card);
+          card.remove();
+          existingByKey.delete(key);
+        }
+      });
+      visible.forEach((camera, index) => {
+        const key = cameraKey(camera);
+        let card = existingByKey.get(key);
+        const isNew = !card;
+        if (!card) card = buildCardElement(camera);
+        const currentAtPosition = grid.children[index];
+        if (currentAtPosition !== card) {
+          grid.insertBefore(card, currentAtPosition || null);
+          const video = card.querySelector('.live-native-video');
+          if (!isNew && video && video.paused && video.src) video.play().catch(() => {});
+        }
+        if (isNew) bindCard(card);
+      });
+      updateCameraSummaryAndButtons();
+    }
+    function ensureOrderContainsAll() {
+      uiPreferences.order = getOrderedCameras().map(cameraKey);
+    }
+    function setCameraHidden(key, hide) {
+      const hiddenSet = new Set(uiPreferences.hidden);
+      if (hide) hiddenSet.add(key);
+      else hiddenSet.delete(key);
+      uiPreferences.hidden = [...hiddenSet];
+      syncVisibleGrid();
+      savePreferences();
+    }
+    function showAllCameras() {
+      uiPreferences.hidden = [];
+      syncVisibleGrid();
+      savePreferences();
+    }
+    function moveCameraOrder(key, delta, visibleOnly = false) {
+      ensureOrderContainsAll();
+      const order = uiPreferences.order.slice();
+      const currentIndex = order.indexOf(key);
+      if (currentIndex === -1) return;
+      let targetIndex = currentIndex + delta;
+      if (visibleOnly) {
+        const hiddenSet = new Set(uiPreferences.hidden);
+        while (targetIndex >= 0 && targetIndex < order.length && hiddenSet.has(order[targetIndex])) {
+          targetIndex += delta;
+        }
+      }
+      if (targetIndex < 0 || targetIndex >= order.length) return;
+      const [moved] = order.splice(currentIndex, 1);
+      order.splice(targetIndex, 0, moved);
+      uiPreferences.order = order;
+      syncVisibleGrid();
+      savePreferences();
+    }
+    function resetCameraOrder() {
+      uiPreferences.order = [];
+      syncVisibleGrid();
+      savePreferences();
+    }
+    function renderCamerasModal() {
+      const ordered = getOrderedCameras();
+      const hiddenSet = new Set(uiPreferences.hidden);
+      if (!ordered.length) {
+        cameraManageList.innerHTML = '<div class="empty-state">No cameras available.</div>';
+        return;
+      }
+      cameraManageList.innerHTML = ordered.map((camera, index) => {
+        const key = cameraKey(camera);
+        const isHidden = hiddenSet.has(key);
+        return `<div class="camera-manage-item${isHidden ? ' is-hidden' : ''}" data-key="${esc(key)}"><label class="camera-manage-info"><input type="checkbox" class="camera-visibility-toggle" ${isHidden ? '' : 'checked'}><div class="camera-manage-text"><div class="camera-manage-name">${esc(camera.name)}</div><div class="meta">${esc(camera.model || 'Camera')}${isHidden ? ' · Hidden' : ' · Visible'}</div></div></label><div class="camera-manage-controls"><button class="ghost manage-up-button" type="button" ${index === 0 ? 'disabled' : ''} title="Move up" aria-label="Move ${esc(camera.name)} up">↑</button><button class="ghost manage-down-button" type="button" ${index === ordered.length - 1 ? 'disabled' : ''} title="Move down" aria-label="Move ${esc(camera.name)} down">↓</button></div></div>`;
+      }).join('');
+      cameraManageList.querySelectorAll('.camera-manage-item').forEach(item => {
+        const key = item.dataset.key;
+        item.querySelector('.camera-visibility-toggle')?.addEventListener('change', event => setCameraHidden(key, !event.target.checked));
+        item.querySelector('.manage-up-button')?.addEventListener('click', () => moveCameraOrder(key, -1, false));
+        item.querySelector('.manage-down-button')?.addEventListener('click', () => moveCameraOrder(key, 1, false));
+      });
+    }
+    function openCamerasModal() {
+      renderCamerasModal();
+      camerasModal.classList.remove('hidden');
+      closeCamerasButton.focus();
+    }
+    function closeCamerasModal() {
+      camerasModal?.classList.add('hidden');
+    }
+    async function refreshCard(card, id) {
+      const data = await api(`/api/cameras/${encodeURIComponent(id)}`);
+      if (!data.camera) throw new Error('Camera state is unavailable.');
+      const key = cameraKey(data.camera);
+      const idx = allCameras.findIndex(item => cameraKey(item) === key || item.id === data.camera.id);
+      if (idx >= 0) allCameras[idx] = data.camera;
+      const replacement = buildCardElement(data.camera);
+      if (!replacement) throw new Error('Camera card could not be rebuilt.');
+      teardownCard(card);
+      card.replaceWith(replacement);
+      bindCard(replacement);
+      updateCameraSummaryAndButtons();
+      return replacement;
+    }
+    async function load() {
+      teardownAllCards();
+      grid.innerHTML = '<div class="empty-state">Loading cameras…</div>';
+      cameraSummary.textContent = 'Connecting to Tapo cloud…';
+      setState('Refreshing…');
+      try {
+        const [data] = await Promise.all([api('/api/cameras'), loadPreferences()]);
+        allCameras = Array.isArray(data.cameras) ? data.cameras : [];
+        if (!allCameras.length) {
+          grid.innerHTML = '<div class="empty-state">No cameras available.</div>';
+          updateCameraSummaryAndButtons();
+          setState('No cameras', 'bad');
+          return;
+        }
+        syncVisibleGrid({fullRebuild: true});
+        setState(`${allCameras.length} cameras from cloud`, 'ok');
+      } catch (error) {
+        allCameras = [];
+        grid.innerHTML = `<div class="empty-state"><strong>Unable to load cameras</strong><div class="meta">${esc(error.message)}</div><button id="loadRetryButton" type="button">Retry</button></div>`;
+        grid.querySelector('#loadRetryButton')?.addEventListener('click', load);
+        cameraSummary.textContent = 'Connection error';
+        setState(error.message === 'login required' ? 'Login required' : 'Cloud unavailable', 'bad');
+        if (error.message === 'login required') showLogin();
+      }
+    }
     function fullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
     function updateFullscreenButtons() { const active = fullscreenElement(); document.querySelectorAll('.card').forEach(card => { const activeCard = card === active; card.classList.toggle('is-fullscreen', activeCard); if (!activeCard) { card.classList.remove('commands-open'); const handle = card.querySelector('.commands-handle'); if (handle) { handle.setAttribute('aria-expanded', 'false'); handle.textContent = 'Controls'; } } if (card.classList.contains('movement-open')) positionMovementPanel(card); }); document.querySelectorAll('.fullscreen-button').forEach(button => { button.textContent = button.closest('.card') === active ? 'Exit fullscreen' : 'Fullscreen'; }); }
     function positionMovementPanel(card) { const panel = card.querySelector('.movement-panel'), control = card.querySelector('.movement-control'); if (!panel || !control) return; panel.classList.remove('opens-up', 'detached'); if (panel.classList.contains('hidden') || fullscreenElement() === card || card.classList.contains('is-fullscreen')) return; const controlRect = control.getBoundingClientRect(), panelRect = panel.getBoundingClientRect(), padding = 16, gap = 10; const fitsBelow = panelRect.height <= window.innerHeight - controlRect.bottom - gap - padding; const fitsAbove = panelRect.height <= controlRect.top - gap - padding; if (!fitsBelow && fitsAbove) panel.classList.add('opens-up'); else if (!fitsBelow) panel.classList.add('detached'); }
@@ -356,8 +657,15 @@
     backLoginButton.addEventListener('click', () => { showCredentials(); document.querySelector('#password').value = ''; });
     async function logout() { logoutButton.disabled = true; try { await api('/api/logout', {method: 'POST'}); showCredentials(); showLogin(); } catch (error) { setState(error.message, 'bad'); } finally { logoutButton.disabled = false; } }
     infoButton.addEventListener('click', () => { window.location.href = PROJECT_WEBSITE; }); logoutButton.addEventListener('click', logout); refreshButton.addEventListener('click', load); refreshMainButton.addEventListener('click', load);
+    layoutSelect.addEventListener('change', () => { uiPreferences.layout = layoutSelect.value; applyGridLayout(); savePreferences(); });
+    compactToggle.addEventListener('click', () => { uiPreferences.compact = !uiPreferences.compact; applyGridLayout(); savePreferences(); });
+    manageCamerasButton.addEventListener('click', openCamerasModal);
+    closeCamerasButton.addEventListener('click', closeCamerasModal);
+    showAllCamerasButton.addEventListener('click', showAllCameras);
+    resetOrderButton.addEventListener('click', resetCameraOrder);
+    camerasModal.addEventListener('click', event => { if (event.target === camerasModal) closeCamerasModal(); });
     closeRecordingsButton.addEventListener('click', closeRecordings); refreshRecordingsButton.addEventListener('click', loadRecordingDays); recordingsModal.addEventListener('click', event => { if (event.target === recordingsModal) closeRecordings(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!recordingsModal.classList.contains('hidden')) { closeRecordings(); return; } const active = fullscreenElement(); if (active?.classList.contains('commands-open')) toggleCommands(active, active.querySelector('.commands-handle'), false); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { if (!camerasModal.classList.contains('hidden')) { closeCamerasModal(); return; } if (!recordingsModal.classList.contains('hidden')) { closeRecordings(); return; } const active = fullscreenElement(); if (active?.classList.contains('commands-open')) toggleCommands(active, active.querySelector('.commands-handle'), false); } });
     (async function init() { try { const data = await api('/api/session'); if (data.authenticated) { showApp(); await load(); } else if (data.mfa_pending) showMfa(data.mfa_types); else showLogin(); } catch (_) { showLogin(); } })();
   </script>
 </body>
