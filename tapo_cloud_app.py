@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import gzip
 import json
 import mimetypes
 import os
@@ -1589,10 +1590,28 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError:
             self.send_error(404)
             return
-        content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        suffix = path.suffix.lower()
+        if suffix in {".html", ".htm"}:
+            content_type = "text/html; charset=utf-8"
+        elif suffix == ".png":
+            content_type = "image/png"
+        elif suffix == ".mp4":
+            content_type = "video/mp4"
+        else:
+            content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        use_gzip = (
+            not download_name
+            and suffix in {".html", ".htm", ".css", ".js", ".json", ".svg"}
+            and "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+        )
+        if use_gzip:
+            body = gzip.compress(body, compresslevel=6)
         self.close_connection = True
         self.send_response(200)
         self.send_header("Content-Type", content_type)
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
@@ -1600,7 +1619,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Pragma", "no-cache")
         self.send_header("Connection", "close")
         self.end_headers()
-        self.wfile.write(body)
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError, OSError):
+            view = memoryview(body)
+            for offset in range(0, len(view), 16384):
+                self.wfile.write(view[offset : offset + 16384])
+            self.wfile.flush()
 
     def read_json_body(self) -> dict:
         try:
@@ -2069,6 +2092,27 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": False, "error": str(exc)}, 502)
 
 
+class TopoHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer with graceful TCP half-close on Windows."""
+
+    def shutdown_request(self, request: socket.socket) -> None:
+        try:
+            request.shutdown(socket.SHUT_WR)
+        except OSError:
+            self.close_request(request)
+            return
+        # Drain/wait briefly for the peer FIN before closing the socket so
+        # Windows Winsock does not emit TCP RST (ERR_CONNECTION_RESET) while
+        # Chromium or a browser is still reading a large local response.
+        try:
+            request.settimeout(0.25)
+            while request.recv(4096):
+                pass
+        except OSError:
+            pass
+        self.close_request(request)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=f"{PRODUCT_NAME} desktop app")
     parser.add_argument("--host", default="127.0.0.1", help="local UI address")
@@ -2083,7 +2127,7 @@ def main() -> int:
         return 1
 
     handler_class = type("CloudAppHandler", (Handler,), {"context": context})
-    server = ThreadingHTTPServer((args.host, args.port), handler_class)
+    server = TopoHTTPServer((args.host, args.port), handler_class)
     actual_port = server.server_address[1]
     print(f"{PRODUCT_NAME} available at http://{args.host}:{actual_port}", flush=True)
     print("Press Ctrl+C to stop the app.", flush=True)
