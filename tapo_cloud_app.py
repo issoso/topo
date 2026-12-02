@@ -40,6 +40,7 @@ from tapo_cloud_probe import (
     reset_terminal_uuid,
     result_of,
     save_session,
+    session_path,
 )
 
 
@@ -54,6 +55,80 @@ NATIVE_STREAM_RESET = object()
 STREAM_RESOLUTION = os.environ.get("TOPO_STREAM_RESOLUTION", "HD").strip().upper()
 if STREAM_RESOLUTION not in {"HD", "SD"}:
     STREAM_RESOLUTION = "HD"
+
+VALID_LAYOUTS = ("auto", "1", "2", "3", "4")
+_PREFERENCES_LOCK = threading.Lock()
+
+
+def preferences_path() -> Path:
+    return session_path().with_name("ui_preferences.json")
+
+
+def _clean_key_list(value: object) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        key = item.strip()
+        if key and key not in seen:
+            seen.add(key)
+            result.append(key)
+    return result
+
+
+def sanitize_ui_preferences(data: object) -> dict:
+    raw = data if isinstance(data, dict) else {}
+    layout = str(raw.get("layout") or "auto").strip().lower()
+    if layout not in VALID_LAYOUTS:
+        layout = "auto"
+    compact = bool(raw.get("compact", False))
+    order = _clean_key_list(raw.get("order"))
+    hidden = _clean_key_list(raw.get("hidden"))
+    return {
+        "layout": layout,
+        "compact": compact,
+        "order": order,
+        "hidden": hidden,
+    }
+
+
+def load_ui_preferences() -> dict:
+    path = preferences_path()
+    with _PREFERENCES_LOCK:
+        try:
+            with path.open("r", encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (FileNotFoundError, OSError, json.JSONDecodeError):
+            data = {}
+    return sanitize_ui_preferences(data)
+
+
+def save_ui_preferences(data: object) -> dict:
+    clean = sanitize_ui_preferences(data)
+    path = preferences_path()
+    with _PREFERENCES_LOCK:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":
+            with path.open("w", encoding="utf-8") as handle:
+                json.dump(clean, handle, indent=2, ensure_ascii=False)
+                handle.write("\n")
+        else:
+            os.chmod(path.parent, 0o700)
+            tmp_fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".ui_prefs_", suffix=".tmp")
+            try:
+                with os.fdopen(tmp_fd, "w", encoding="utf-8") as handle:
+                    json.dump(clean, handle, indent=2, ensure_ascii=False)
+                    handle.write("\n")
+                os.chmod(tmp_name, 0o600)
+                os.replace(tmp_name, path)
+            except Exception:
+                with contextlib.suppress(OSError):
+                    os.unlink(tmp_name)
+                raise
+    return clean
 
 
 def native_player_path() -> Path | None:
@@ -1331,8 +1406,10 @@ class CloudAppState:
         cloud_status = device.get("status")
         privacy, privacy_error = self.privacy_state(index)
         ptz, ptz_error = self.ptz_state(index)
+        camera_key = str(device.get("deviceId") or device.get("deviceMac") or f"idx:{index}")
         return {
             "id": index,
+            "key": camera_key,
             "name": device.get("alias") or device.get("deviceName") or f"Camera {index + 1}",
             "model": device.get("deviceModel") or "<n/d>",
             "status": cloud_status,
@@ -1708,6 +1785,9 @@ class Handler(BaseHTTPRequestHandler):
         if request_path == "/api/session":
             self.send_json(self.context.session_info())
             return
+        if request_path == "/api/preferences":
+            self.send_json({"ok": True, "preferences": load_ui_preferences()})
+            return
         if request_path.startswith("/api/recording-jobs/"):
             state = self.require_state()
             if state is None:
@@ -1898,6 +1978,14 @@ class Handler(BaseHTTPRequestHandler):
         if request_path == "/api/logout":
             self.context.logout()
             self.send_json({"ok": True, "authenticated": False})
+            return
+        if request_path == "/api/preferences":
+            try:
+                payload = self.read_json_body()
+                saved = save_ui_preferences(payload)
+                self.send_json({"ok": True, "preferences": saved})
+            except (ValueError, OSError) as exc:
+                self.send_json({"ok": False, "error": str(exc)}, 400)
             return
         prefix = "/api/cameras/"
         if not request_path.startswith(prefix):
