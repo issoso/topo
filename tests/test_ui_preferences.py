@@ -1,3 +1,4 @@
+import gzip
 import json
 import os
 import tempfile
@@ -119,6 +120,37 @@ class UiPreferencesTests(unittest.TestCase):
         self.assertEqual(cam0["key"], "DEV123")
         self.assertEqual(cam1["key"], "AA:BB:CC")
         self.assertEqual(cam2["key"], "idx:2")
+
+    def test_index_html_served_with_utf8_and_gzip(self) -> None:
+        context = tapo_cloud_app.CloudAppContext(fresh_login=True)
+        handler_cls = type("CloudAppHandler", (tapo_cloud_app.Handler,), {"context": context})
+        server = tapo_cloud_app.TopoHTTPServer(("127.0.0.1", 0), handler_cls)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        expected = (tapo_cloud_app.WEB_ROOT / "index.html").read_bytes()
+        try:
+            with urlopen(f"http://127.0.0.1:{port}/?ui=123", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("Content-Type"), "text/html; charset=utf-8")
+                self.assertIsNone(resp.headers.get("Content-Encoding"))
+                self.assertEqual(resp.read(), expected)
+
+            req = Request(
+                f"http://127.0.0.1:{port}/?ui=456",
+                headers={"Accept-Encoding": "gzip, deflate"},
+            )
+            with urlopen(req, timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("Content-Type"), "text/html; charset=utf-8")
+                self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
+                compressed = resp.read()
+                self.assertLess(len(compressed), len(expected) // 2)
+                self.assertEqual(gzip.decompress(compressed), expected)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
 
 
 if __name__ == "__main__":

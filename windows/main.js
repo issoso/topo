@@ -10,6 +10,7 @@ let backend = null;
 let mainWindow = null;
 let isQuitting = false;
 let backendStopTimer = null;
+const backendStderrLines = [];
 
 function backendCommand() {
   if (app.isPackaged) {
@@ -80,12 +81,28 @@ function createWindow(port) {
     return { action: 'deny' };
   });
   const appUrl = `http://${LOCAL_HOST}:${port}/?ui=${Date.now()}`;
+  const transientErrors = new Set([-100, -101, -102, -105]);
+  let loadAttempts = 0;
+  const maxLoadAttempts = 5;
+  const loadAppUrl = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    loadAttempts += 1;
+    mainWindow.loadURL(appUrl).catch((error) => {
+      console.error(`[Topo UI] loadURL failed (attempt ${loadAttempts}): ${error.stack || error.message}`);
+    });
+  };
   mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
-    if (!isMainFrame) return;
-    console.error(`[Topo UI] Failed to load ${validatedURL}: ${errorCode} ${errorDescription}`);
+    if (!isMainFrame || errorCode === -3) return;
+    console.error(`[Topo UI] Failed to load ${validatedURL}: ${errorCode} ${errorDescription} (attempt ${loadAttempts}/${maxLoadAttempts})`);
+    if (transientErrors.has(errorCode) && loadAttempts < maxLoadAttempts && backend && backend.exitCode === null) {
+      setTimeout(loadAppUrl, 350 * loadAttempts);
+      return;
+    }
+    const stderrTail = backendStderrLines.slice(-6).join('\n');
+    const details = stderrTail ? `\n\nBackend log:\n${stderrTail}` : '';
     dialog.showErrorBox(
       'Topo could not load',
-      `The local interface could not be loaded.\n\n${errorDescription} (${errorCode})\n${validatedURL}`,
+      `The local interface could not be loaded.\n\n${errorDescription} (${errorCode})\n${validatedURL}${details}`,
     );
     app.quit();
   });
@@ -97,9 +114,9 @@ function createWindow(port) {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
     setTimeout(checkForUpdate, 1800);
   });
-  mainWindow.loadURL(appUrl).catch((error) => {
-    console.error(`[Topo UI] loadURL failed: ${error.stack || error.message}`);
-  });
+  mainWindow.webContents.session.setProxy({ mode: 'direct' }).catch((error) => {
+    console.warn(`[Topo UI] Failed to set direct proxy for local UI: ${error.message}`);
+  }).finally(loadAppUrl);
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.once('ready-to-show', () => {
     if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) mainWindow.show();
@@ -134,7 +151,16 @@ function startBackend() {
     if (output.length > 8192) output = output.slice(-4096);
   };
   backend.stdout.on('data', handleOutput);
-  backend.stderr.on('data', (chunk) => console.error(`[Topo backend] ${chunk.toString().trimEnd()}`));
+  backend.stderr.on('data', (chunk) => {
+    const text = chunk.toString().trimEnd();
+    console.error(`[Topo backend] ${text}`);
+    for (const line of text.split(/\r?\n/)) {
+      if (line.trim()) {
+        backendStderrLines.push(line);
+        if (backendStderrLines.length > 20) backendStderrLines.shift();
+      }
+    }
+  });
   backend.once('error', (error) => {
     dialog.showErrorBox('Topo could not start', error.message);
     app.quit();
